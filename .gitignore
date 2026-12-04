@@ -12,3 +12,9 @@ anuncio/quadros/fotos/*-2x.jpg
 anuncio/quadros/video-fotos/
 anuncio/quadros/amostras-fotos/
 anuncio/capa-fotos.png
+
+# material gerado (capturas, imagens e pacotes): não vai para o repositório
+material-familypilot/
+material-final/
+material-alta-resolucao/
+familypilot-*.zip
