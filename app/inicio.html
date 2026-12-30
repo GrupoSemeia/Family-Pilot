@@ -464,8 +464,8 @@ body.com-aviso .sticky{bottom:64px}
 
 
 <div id="aviso-cookies" role="dialog" aria-labelledby="ck-t" hidden>
-  <p id="ck-t">Podemos usar o Pixel da Meta só nesta página, para medir nossos anúncios? <a href="/privacidade#cookies">Saiba mais</a></p>
-  <div class="linha"><button type="button" class="sim" id="ck-sim">Aceitar</button><button type="button" id="ck-nao">Recusar</button></div>
+  <p id="ck-t">Usamos cookies de anúncios (Pixel da Meta) nesta página para medir nossas campanhas. <a href="/privacidade#cookies">Saiba mais</a></p>
+  <div class="linha"><button type="button" class="sim" id="ck-sim">Ok</button><button type="button" id="ck-nao">Recusar</button></div>
 </div>
 
 <!-- barra fixa no celular -->
@@ -511,7 +511,8 @@ if (location.hash === "#oferta") {
   }).observe(alvo);
 })();
 
-// Pixel da Meta: só carrega depois que o visitante aceitar (LGPD). A escolha fica neste aparelho; o rodapé permite mudar.
+// Pixel da Meta (legítimo interesse, LGPD): carrega na página de vendas e o aviso informa, com o botão "Recusar".
+// Quem recusa fica sem o Pixel (e sem os cookies dele) neste aparelho; o rodapé permite mudar a escolha.
 (function () {
   var CHAVE = "fp_cookies_anuncios", ID = "2185385712085277";
   function ler() { try { return localStorage.getItem(CHAVE); } catch (e) { return null; } }
@@ -521,14 +522,25 @@ if (location.hash === "#oferta") {
     !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
     window.fbq("init", ID); window.fbq("track", "PageView");
   }
+  function apagaCookies() {
+    ["_fbp", "_fbc"].forEach(function (n) {
+      document.cookie = n + "=; Max-Age=0; path=/";
+      document.cookie = n + "=; Max-Age=0; path=/; domain=." + location.hostname.replace(/^www\./, "");
+    });
+  }
   var aviso = document.getElementById("aviso-cookies");
   function mostra(on) { aviso.hidden = !on; document.body.classList.toggle("com-aviso", on); }
-  function escolher(v) { gravar(v); mostra(false); if (v === "sim") carregaPixel(); else if (window.fbq) { location.reload(); } }
-  document.getElementById("ck-sim").onclick = function () { escolher("sim"); };
+  function escolher(v) {
+    gravar(v); mostra(false);
+    if (v === "nao") { apagaCookies(); if (window.fbq) location.reload(); } else carregaPixel();
+  }
+  document.getElementById("ck-sim").onclick = function () { escolher("ok"); };
   document.getElementById("ck-nao").onclick = function () { escolher("nao"); };
   var abrir = document.getElementById("abrir-cookies"); if (abrir) abrir.onclick = function (e) { e.preventDefault(); mostra(true); };
   var atual = ler();
-  if (atual === "sim") carregaPixel(); else if (atual !== "nao") mostra(true);
+  if (atual === "nao") { apagaCookies(); return; }
+  carregaPixel();
+  if (!atual) mostra(true);
 })();
 </script>
 </body>

@@ -1,7 +1,7 @@
 /* Medição de anúncios: envia à Meta, pelo servidor (API de Conversões), a confirmação de uma compra.
    Regras:
-   - Só envia se a pessoa aceitou o aviso de cookies da página de vendas. Prova disso: o navegador mandou os cookies _fbp/_fbc
-     (o Pixel só grava esses cookies depois do aceite). Sem eles, nada sai daqui.
+   - Só envia se o navegador mandou os cookies _fbp/_fbc do Pixel. Quem toca em "Recusar" no aviso da página de vendas
+     fica sem o Pixel e tem esses cookies apagados; sem eles, nada sai daqui.
    - Só sai o necessário: e-mail em hash (SHA-256), os dois identificadores de cookie, valor, moeda e o módulo comprado.
      Nunca os registros dos pais nem dados dos filhos.
    - Nunca atrapalha o pagamento: qualquer falha aqui é registrada no log e ignorada. */
@@ -37,7 +37,7 @@ export async function enviarCompraMeta(env: Env, pedidoId: string): Promise<void
       `SELECT p.valor, p.modulo, p.fbp, p.fbc, p.pago_em, p.meta_enviado_em, u.email
          FROM pedidos p JOIN usuarios u ON u.id = p.usuario_id WHERE p.id = ?`).bind(pedidoId).first<any>()
     if (!p || p.meta_enviado_em) return
-    if (!p.fbp && !p.fbc) return   // sem cookie de anúncio = sem consentimento: não envia nada
+    if (!p.fbp && !p.fbc) return   // sem cookie de anúncio = recusou (ou bloqueou): não envia nada
 
     const tempo = p.pago_em ? Date.parse(String(p.pago_em).replace(' ', 'T') + 'Z') : Date.now()
     const user_data: Record<string, unknown> = {}

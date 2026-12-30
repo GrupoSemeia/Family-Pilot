@@ -113,7 +113,7 @@ Quem está em `ACESSO_LIVRE` (com e-mail confirmado) vê, na aba **Módulos**, o
 A escolha fica só na sessão atual (`sessoes.ver_como`, migração 0007); uma faixa no topo traz o botão "Voltar à minha visão". Nesse modo os pagamentos ficam bloqueados (409). Rotas em `worker/routes/admin.ts`; quem não é super usuário recebe 404.
 
 ## Pixel da Meta (anúncios)
-O Pixel (ID `2185385712085277`) está só na página de vendas (`app/inicio.html`) e **só carrega depois que o visitante clica em "Aceitar"** no aviso de cookies (a escolha fica em `localStorage`, chave `fp_cookies_anuncios`; o rodapé tem "Preferências de cookies"). Não há `noscript` do pixel (rastrearia sem consentimento) e **não há pixel dentro do aplicativo** (`/entrar`, app logado). A Política de Privacidade (versão 2026-11-19) cita a Meta como fornecedor, o consentimento e os cookies. Eventos de conversão (cadastro, compra) não estão ligados; se ligar, envie só o evento, sem e-mail, nome, CPF nem dados de filhos.
+O Pixel (ID `2185385712085277`) está só na página de vendas (`app/inicio.html`) e **carrega ao abrir a página, com um aviso informativo e o botão "Recusar"** (base legal: legítimo interesse; decidido pelo dono em 30/12/2026). Quem recusa fica sem o Pixel e tem os cookies `_fbp`/`_fbc` apagados (a escolha fica em `localStorage`, chave `fp_cookies_anuncios`: `ok` ou `nao`; o rodapé tem "Preferências de cookies"). Não há `noscript` do pixel e **não há pixel dentro do aplicativo** (`/entrar`, app logado). A Política de Privacidade (versão 2026-12-30) cita a Meta como fornecedor, o legítimo interesse, o direito de recusar e os cookies. Eventos de conversão (cadastro, compra) não estão ligados; se ligar, envie só o evento, sem e-mail, nome, CPF nem dados de filhos.
 
 ## Termos de Uso e Política de Privacidade
 Páginas públicas `/termos` e `/privacidade` (`app/termos.html` e `app/privacidade.html`), com a empresa **Semeia Digital Consultoria em TI LTDA, CNPJ 69.290.380/0001-42**,
@@ -167,7 +167,7 @@ Para ativar:
 - **Pixel** (navegador): só na página de vendas (`app/inicio.html`) e só depois que o visitante aceita o aviso de cookies. Registra o `PageView`.
 - **Compra** (`Purchase`): enviada **pelo servidor** (`worker/meta.ts`) no momento em que o pagamento é confirmado, seja pelo webhook da Asaas ou pelo botão "Já paguei".
   Não depende de a pessoa voltar para uma página de obrigado (quem paga por Pix e fecha a janela também conta).
-- **Consentimento:** ao criar a cobrança, guardamos os cookies `_fbp`/`_fbc` do navegador (que só existem se a pessoa aceitou o aviso). Sem eles, **nada é enviado à Meta**.
+- **Recusa:** ao criar a cobrança, guardamos os cookies `_fbp`/`_fbc` do navegador (que não existem se a pessoa recusou o aviso). Sem eles, **nada é enviado à Meta**.
   O que sai: valor, moeda BRL, módulo, e-mail em hash SHA-256 e esses dois identificadores. Nunca registros dos pais ou dados dos filhos.
 - **Ativar:** em Gerenciador de Eventos → o Pixel → Configurações → API de Conversões → *Gerar token de acesso*; depois `npx wrangler secret put META_CAPI_TOKEN`
   e `npm run db:remote` (migração 0010) e `npm run deploy`. O ID do Pixel já está em `META_PIXEL_ID` (`wrangler.jsonc`). Sem o token, nada é enviado e o resto do app funciona igual.
