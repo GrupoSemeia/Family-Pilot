@@ -174,3 +174,6 @@ Para ativar:
 - **Testar sem contar como venda:** na aba *Eventos de teste* do Pixel copie o código (ex.: `TEST12345`), rode `npx wrangler secret put META_TEST_EVENT_CODE`, faça uma compra de teste
   e veja o `Purchase` aparecer na aba. Depois **apague** o segredo (`npx wrangler secret delete META_TEST_EVENT_CODE`), senão as vendas reais seguiriam como teste.
 - Eventos que a Meta recusa aparecem no log do Worker como `Meta CAPI recusou o evento`.
+
+## Funil dos anúncios sem cookies
+Além do Pixel (só com aceite), a página de vendas conta, sem cookies e sem dados pessoais, **visitas**, **cliques nos botões de compra** e **cadastros** por dia, campanha e anúncio (`utm_campaign` e `utm_content` do link do anúncio). Tabela `funil` (migração 0011); a conta nova guarda `origem_campanha`/`origem_anuncio` para ligar pedidos e pagamentos ao anúncio. Código em `worker/funil.ts`. Quem chega com `#oferta` no link começa pelo topo da página.
