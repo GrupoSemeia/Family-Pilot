@@ -182,13 +182,13 @@ footer b{color:#fff}
 </style>
 <style>
 /* aviso de cookies (Pixel da Meta só depois do aceite) */
-#aviso-cookies{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;background:#fff;color:#1f2540;border:1px solid #f3ddd3;border-radius:16px;box-shadow:0 8px 28px rgba(31,42,74,.22);padding:14px 16px;max-width:560px;margin:0 auto;font-size:.92rem;line-height:1.45}
+#aviso-cookies{position:fixed;left:8px;right:8px;bottom:8px;z-index:60;background:#fff;color:#1f2540;border:1px solid #f3ddd3;border-radius:14px;box-shadow:0 6px 20px rgba(31,42,74,.18);padding:8px 10px;max-width:560px;margin:0 auto;font-size:.8rem;line-height:1.35;display:flex;align-items:center;gap:8px}
 #aviso-cookies[hidden]{display:none}
-#aviso-cookies p{margin:0 0 10px}
-#aviso-cookies .linha{display:flex;gap:8px;flex-wrap:wrap}
-#aviso-cookies button{font:700 .9rem Inter,system-ui,sans-serif;border-radius:999px;padding:11px 18px;cursor:pointer;border:2px solid #1f2a4a;background:#fff;color:#1f2a4a}
+#aviso-cookies p{margin:0;flex:1}
+#aviso-cookies .linha{display:flex;gap:6px;flex-shrink:0}
+#aviso-cookies button{font:700 .8rem Inter,system-ui,sans-serif;border-radius:999px;padding:8px 12px;cursor:pointer;border:2px solid #1f2a4a;background:#fff;color:#1f2a4a}
 #aviso-cookies button.sim{background:#1f2a4a;color:#fff}
-body.com-aviso .sticky{bottom:96px}
+body.com-aviso .sticky{bottom:64px}
 </style>
 </head>
 <body>
@@ -464,7 +464,7 @@ body.com-aviso .sticky{bottom:96px}
 
 
 <div id="aviso-cookies" role="dialog" aria-labelledby="ck-t" hidden>
-  <p id="ck-t"><b>Cookies de anúncios.</b> Com a sua permissão, usamos o Pixel da Meta (Facebook e Instagram) nesta página de vendas para medir nossos anúncios. Não usamos esse pixel dentro do aplicativo. <a href="/privacidade#cookies">Saiba mais</a></p>
+  <p id="ck-t">Podemos usar o Pixel da Meta só nesta página, para medir nossos anúncios? <a href="/privacidade#cookies">Saiba mais</a></p>
   <div class="linha"><button type="button" class="sim" id="ck-sim">Aceitar</button><button type="button" id="ck-nao">Recusar</button></div>
 </div>
 
@@ -478,6 +478,28 @@ body.com-aviso .sticky{bottom:96px}
 // O app e este site ficam no mesmo endereço (www.familypilot.com.br): todos os botões levam ao cadastro.
 document.querySelectorAll("a.cta").forEach(function (a) { a.href = "/entrar?criar=1"; });
 document.querySelectorAll("a.cta-pacote").forEach(function (a) { a.href = "/entrar?criar=1&comprar=pacote"; });
+
+// Quem chega pelo link do anúncio com "#oferta" começa pelo topo: a página explica o produto antes do preço.
+if (location.hash === "#oferta") {
+  try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* segue */ }
+  window.scrollTo(0, 0); window.addEventListener("load", function () { window.scrollTo(0, 0); });
+}
+
+// Funil dos anúncios sem cookies: só conta visita e clique por campanha e anúncio (utm do link). Nada que identifique a pessoa.
+(function () {
+  var q = new URLSearchParams(location.search), origem = null;
+  if (q.get("utm_campaign")) origem = { campanha: q.get("utm_campaign"), anuncio: q.get("utm_content") || "" };
+  try {
+    if (origem) sessionStorage.setItem("fp_origem", JSON.stringify(origem));
+    else origem = JSON.parse(sessionStorage.getItem("fp_origem") || "null");
+  } catch (e) { /* sem armazenamento */ }
+  function conta(etapa) {
+    var corpo = JSON.stringify({ etapa: etapa, origem: origem });
+    try { fetch("/api/funil", { method: "POST", headers: { "content-type": "application/json" }, body: corpo, keepalive: true }); } catch (e) { /* ignora */ }
+  }
+  try { if (!sessionStorage.getItem("fp_visita")) { sessionStorage.setItem("fp_visita", "1"); conta("visita"); } } catch (e) { conta("visita"); }
+  document.querySelectorAll("a.cta, a.cta-pacote").forEach(function (a) { a.addEventListener("click", function () { conta("clique"); }); });
+})();
 
 // mostra a barra fixa depois do primeiro cartão de preço
 (function () {

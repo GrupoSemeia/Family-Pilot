@@ -1,4 +1,6 @@
 /* Entrada do app: login, cadastro, pagamento e liberação do conteúdo pelo servidor. */
+// Campanha e anúncio de onde a pessoa veio (gravados pela página de vendas nesta aba, sem cookies). Só para o funil dos anúncios.
+function origemAnuncio() { try { return JSON.parse(sessionStorage.getItem('fp_origem') || 'null'); } catch (e) { return null; } }
 (function () {
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -99,7 +101,7 @@
       ocupado(btn, true, 'Aguarde…'); msg('');
       try {
         const corpo = { email: $('#a-email').value, senha: $('#a-senha').value };
-        if (criar) { corpo.nome = $('#a-nome').value; corpo.aceite = true; }
+        if (criar) { corpo.nome = $('#a-nome').value; corpo.aceite = true; corpo.origem = origemAnuncio(); }
         me = await api('POST', criar ? '/api/auth/cadastro' : '/api/auth/entrar', corpo);
         seguir();
       } catch (e) { msg(e.message); ocupado(btn, false, t); }
@@ -124,7 +126,7 @@
       callback: async (resp) => {
         msg('');
         if (criar && !$('#aceite').checked) return avisoAceite();
-        try { me = await api('POST', '/api/auth/google', { credential: resp.credential, aceite: true }); seguir(); }
+        try { me = await api('POST', '/api/auth/google', { credential: resp.credential, aceite: true, origem: origemAnuncio() }); seguir(); }
         catch (e) { msg(e.message); }
       },
     });

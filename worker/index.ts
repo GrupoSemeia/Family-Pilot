@@ -4,6 +4,7 @@ import { auth } from './routes/auth'
 import { pagamento, pedidos, asaasWebhook } from './routes/pagamento'
 import { admin } from './routes/admin'
 import { dados } from './routes/dados'
+import { funil } from './funil'
 import { CONTEUDO } from './conteudo'
 import { redirecionarSemWww } from './dominio'
 import { MODULOS, CATALOGO } from './modulos'
@@ -36,6 +37,7 @@ app.route('/api/pagamento', pagamento)
 app.route('/api/pedidos', pedidos)
 app.route('/api/admin', admin)
 app.route('/api/dados', dados)
+app.route('/api/funil', funil)
 app.route('/api/asaas/webhook', asaasWebhook)
 
 // O conteúdo só sai do servidor para quem está logado, e só dos módulos com acesso ativo.

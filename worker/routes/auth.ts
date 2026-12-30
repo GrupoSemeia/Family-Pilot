@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import { verificarGoogle } from '../google'
 import { enviarEmail } from '../email'
+import { origemDe, contar } from '../funil'
 import { type App, type Env, type Sessao, erro, novoId, limpar, hashSenha, conferirSenha, criarSessao, encerrarSessao, lerSessao, acessoDe, acessoDaSessao, ehSuper, visaoValida, precoPacote, precosDe, precosCheios, emailAtivo, sha256, tokenAleatorio, paraBanco, agoraBanco, VERSAO_TERMOS } from '../lib'
 
 export const auth = new Hono<App>()
@@ -31,7 +32,9 @@ auth.post('/cadastro', async c => {
   const ja = await c.env.DB.prepare('SELECT 1 FROM usuarios WHERE email=?').bind(email).first()
   if (ja) throw erro(409, 'Já existe uma conta com esse e-mail. Entre com a sua senha.')
   const id = novoId()
-  await c.env.DB.prepare('INSERT INTO usuarios (id, nome, email, senha_hash, aceite_em, aceite_versao) VALUES (?,?,?,?,?,?)').bind(id, nome, email, await hashSenha(senha), agoraBanco(), VERSAO_TERMOS).run()
+  const origem = origemDe(b.origem)
+  await c.env.DB.prepare('INSERT INTO usuarios (id, nome, email, senha_hash, aceite_em, aceite_versao, origem_campanha, origem_anuncio) VALUES (?,?,?,?,?,?,?,?)').bind(id, nome, email, await hashSenha(senha), agoraBanco(), VERSAO_TERMOS, origem?.campanha ?? null, origem?.anuncio ?? null).run()
+  await contar(c.env.DB, 'cadastro', origem)
   await criarSessao(c, id)
   return c.json(await resposta(c, { usuarioId: id, nome, email }), 201)
 })
@@ -142,8 +145,10 @@ auth.post('/google', async c => {
       // conta nova: precisa do aceite dos Termos e da Política (o app envia "aceite" depois de mostrar o aviso)
       if (b.aceite !== true) throw erro(400, 'Para criar a conta, aceite os Termos de Uso e a Política de Privacidade.')
       const id = novoId()
-      await db.prepare('INSERT INTO usuarios (id, nome, email, senha_hash, google_sub, aceite_em, aceite_versao, email_verificado_em) VALUES (?,?,?,?,?,?,?,?)')
-        .bind(id, g.nome, g.email, 'google$sem-senha$' + tokenAleatorio(24), g.sub, agoraBanco(), VERSAO_TERMOS, agoraBanco()).run()
+      const origem = origemDe(b.origem)
+      await db.prepare('INSERT INTO usuarios (id, nome, email, senha_hash, google_sub, aceite_em, aceite_versao, email_verificado_em, origem_campanha, origem_anuncio) VALUES (?,?,?,?,?,?,?,?,?,?)')
+        .bind(id, g.nome, g.email, 'google$sem-senha$' + tokenAleatorio(24), g.sub, agoraBanco(), VERSAO_TERMOS, agoraBanco(), origem?.campanha ?? null, origem?.anuncio ?? null).run()
+      await contar(db, 'cadastro', origem)
       u = { id, nome: g.nome, email: g.email }
     }
   }
