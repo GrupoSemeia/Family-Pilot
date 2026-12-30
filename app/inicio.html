@@ -182,13 +182,6 @@ footer b{color:#fff}
 </style>
 <style>
 /* aviso de cookies (Pixel da Meta só depois do aceite) */
-#aviso-cookies{position:fixed;left:8px;right:8px;bottom:8px;z-index:60;background:#fff;color:#1f2540;border:1px solid #f3ddd3;border-radius:14px;box-shadow:0 6px 20px rgba(31,42,74,.18);padding:8px 10px;max-width:560px;margin:0 auto;font-size:.8rem;line-height:1.35;display:flex;align-items:center;gap:8px}
-#aviso-cookies[hidden]{display:none}
-#aviso-cookies p{margin:0;flex:1}
-#aviso-cookies .linha{display:flex;gap:6px;flex-shrink:0}
-#aviso-cookies button{font:700 .8rem Inter,system-ui,sans-serif;border-radius:999px;padding:8px 12px;cursor:pointer;border:2px solid #1f2a4a;background:#fff;color:#1f2a4a}
-#aviso-cookies button.sim{background:#1f2a4a;color:#fff}
-body.com-aviso .sticky{bottom:64px}
 </style>
 </head>
 <body>
@@ -457,16 +450,12 @@ body.com-aviso .sticky{bottom:64px}
 <footer>
   <div class="wrap">
     <p><b>SOS Birra</b> | Um módulo FamilyPilot</p>
-    <p style="margin-top:.6rem"><a href="/termos" style="color:#fff">Termos de Uso</a> · <a href="/privacidade" style="color:#fff">Política de Privacidade</a> · <a href="#" id="abrir-cookies" style="color:#fff">Preferências de cookies</a> · Semeia Digital Consultoria em TI LTDA · CNPJ 69.290.380/0001-42 · <a href="https://www.gruposemeiadigital.com.br" style="color:#fff" target="_blank" rel="noopener">www.gruposemeiadigital.com.br</a></p>
+    <p style="margin-top:.6rem"><a href="/termos" style="color:#fff">Termos de Uso</a> · <a href="/privacidade" style="color:#fff">Política de Privacidade</a> · Semeia Digital Consultoria em TI LTDA · CNPJ 69.290.380/0001-42 · <a href="https://www.gruposemeiadigital.com.br" style="color:#fff" target="_blank" rel="noopener">www.gruposemeiadigital.com.br</a></p>
     <p style="margin-top:.6rem"><em>Orientações educativas para pais e responsáveis. Não substitui acompanhamento pediátrico ou psicológico.</em></p>
   </div>
 </footer>
 
 
-<div id="aviso-cookies" role="dialog" aria-labelledby="ck-t" hidden>
-  <p id="ck-t">Usamos cookies de anúncios (Pixel da Meta) nesta página para medir nossas campanhas. <a href="/privacidade#cookies">Saiba mais</a></p>
-  <div class="linha"><button type="button" class="sim" id="ck-sim">Ok</button><button type="button" id="ck-nao">Recusar</button></div>
-</div>
 
 <!-- barra fixa no celular -->
 <div class="sticky" id="sticky" aria-hidden="true">
@@ -511,35 +500,14 @@ if (location.hash === "#oferta") {
   }).observe(alvo);
 })();
 
-// Pixel da Meta (legítimo interesse, LGPD): carrega na página de vendas. O aviso com "Recusar" só abre pelo link "Preferências de cookies" do rodapé.
-// Quem recusa fica sem o Pixel (e sem os cookies dele) neste aparelho; o rodapé permite mudar a escolha.
+// Pixel da Meta (legítimo interesse, LGPD): carrega direto na página de vendas, sem aviso na tela (decisão do Neto em 30/12/2026).
+// Quem já tinha recusado neste aparelho continua sem o Pixel.
 (function () {
-  var CHAVE = "fp_cookies_anuncios", ID = "2185385712085277";
-  function ler() { try { return localStorage.getItem(CHAVE); } catch (e) { return null; } }
-  function gravar(v) { try { localStorage.setItem(CHAVE, v); } catch (e) { /* sem armazenamento */ } }
-  function carregaPixel() {
-    if (window.fbq) return;
+  var ID = "2185385712085277";
+  try { if (localStorage.getItem("fp_cookies_anuncios") === "nao") return; } catch (e) { /* sem armazenamento */ }
+  if (window.fbq) return;
     !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
-    window.fbq("init", ID); window.fbq("track", "PageView");
-  }
-  function apagaCookies() {
-    ["_fbp", "_fbc"].forEach(function (n) {
-      document.cookie = n + "=; Max-Age=0; path=/";
-      document.cookie = n + "=; Max-Age=0; path=/; domain=." + location.hostname.replace(/^www\./, "");
-    });
-  }
-  var aviso = document.getElementById("aviso-cookies");
-  function mostra(on) { aviso.hidden = !on; document.body.classList.toggle("com-aviso", on); }
-  function escolher(v) {
-    gravar(v); mostra(false);
-    if (v === "nao") { apagaCookies(); if (window.fbq) location.reload(); } else carregaPixel();
-  }
-  document.getElementById("ck-sim").onclick = function () { escolher("ok"); };
-  document.getElementById("ck-nao").onclick = function () { escolher("nao"); };
-  var abrir = document.getElementById("abrir-cookies"); if (abrir) abrir.onclick = function (e) { e.preventDefault(); mostra(true); };
-  var atual = ler();
-  if (atual === "nao") { apagaCookies(); return; }
-  carregaPixel(); // sem aviso automático: quem quiser recusar usa "Preferências de cookies" no rodapé
+  window.fbq("init", ID); window.fbq("track", "PageView");
 })();
 </script>
 </body>
