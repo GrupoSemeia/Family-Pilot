@@ -511,7 +511,7 @@ if (location.hash === "#oferta") {
   }).observe(alvo);
 })();
 
-// Pixel da Meta (legítimo interesse, LGPD): carrega na página de vendas e o aviso informa, com o botão "Recusar".
+// Pixel da Meta (legítimo interesse, LGPD): carrega na página de vendas. O aviso com "Recusar" só abre pelo link "Preferências de cookies" do rodapé.
 // Quem recusa fica sem o Pixel (e sem os cookies dele) neste aparelho; o rodapé permite mudar a escolha.
 (function () {
   var CHAVE = "fp_cookies_anuncios", ID = "2185385712085277";
@@ -539,8 +539,7 @@ if (location.hash === "#oferta") {
   var abrir = document.getElementById("abrir-cookies"); if (abrir) abrir.onclick = function (e) { e.preventDefault(); mostra(true); };
   var atual = ler();
   if (atual === "nao") { apagaCookies(); return; }
-  carregaPixel();
-  if (!atual) mostra(true);
+  carregaPixel(); // sem aviso automático: quem quiser recusar usa "Preferências de cookies" no rodapé
 })();
 </script>
 </body>
